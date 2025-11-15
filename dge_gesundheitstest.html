@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DGE Gesundheitstest</title>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.5; }
+    h1 { font-size: 1.8rem; margin-bottom: 1rem; }
+    h2 { margin-top: 0; }
+    p { margin: 0.3rem 0; }
+    .question { margin-bottom: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; background: #fafafa; }
+    button { padding: 10px 20px; font-size: 1rem; border-radius: 999px; border: none; cursor: pointer; margin-top: 10px; }
+    button:hover { opacity: 0.9; }
+    #result { margin-top: 30px; padding: 20px; border-radius: 10px; display: none; }
+    #result.good { border: 2px solid #2e7d32; background: #e8f5e9; }
+    #result.ok { border: 2px solid #f9a825; background: #fffde7; }
+    #result.warn { border: 2px solid #ef6c00; background: #fff3e0; }
+    #result.bad { border: 2px solid #c62828; background: #ffebee; }
+    .footer { margin-top: 30px; font-size: 0.85rem; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>DGE Gesundheitstest – Interaktive Version</h1>
+  <p>Beantworte alle Fragen und klicke anschließend auf <strong>„Auswerten“</strong>, um dein persönliches Ergebnis zu sehen.</p>
+
+  <form id="quizForm"></form>
+
+  <button type="button" onclick="calculateScore()">Auswerten</button>
+
+  <div id="result"></div>
+
+  <div class="footer">
+    <p><strong>Hinweis:</strong> Dieser Test orientiert sich an den allgemeinen Empfehlungen der Deutschen Gesellschaft für Ernährung (DGE) und ersetzt keine individuelle ärztliche Beratung.</p>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "Wie abwechslungsreich ist Ihre Ernährung?",
+        answers: ["Sehr abwechslungsreich, ich esse viele verschiedene Lebensmittel", "Eher abwechslungsreich", "Wenig abwechslungsreich"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie oft essen Sie Gemüse?",
+        answers: ["Täglich 2–3 Portionen oder mehr", "Fast täglich", "Seltener als 3-mal pro Woche"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie oft essen Sie Obst?",
+        answers: ["Täglich 1–2 Portionen", "Mehrmals pro Woche", "Seltener als 3-mal pro Woche"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Welche Getreideprodukte essen Sie überwiegend?",
+        answers: ["Meist Vollkornprodukte", "Gemischt", "Meist Weißmehlprodukte"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie häufig essen Sie Fisch?",
+        answers: ["Ein- bis zweimal pro Woche", "Seltener, aber mindestens einmal im Monat", "Sehr selten oder nie"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie hoch ist Ihr Fleischkonsum?",
+        answers: ["Maximal 300–600 g pro Woche", "Etwas mehr", "Deutlich mehr als empfohlen"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Welche Fette verwenden Sie hauptsächlich?",
+        answers: ["Pflanzliche Öle (z. B. Raps-, Lein-, Olivenöl)", "Gemischt", "Überwiegend tierische Fette"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie hoch ist Ihr Konsum von gesüßten Getränken?",
+        answers: ["Selten oder nie", "Mehrmals pro Woche", "Täglich"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie viel trinken Sie täglich?",
+        answers: ["1,5 Liter oder mehr, überwiegend Wasser/Tee", "Etwa 1 Liter", "Weniger als 1 Liter"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie häufig verwenden Sie viel Salz oder sehr salzige Lebensmittel?",
+        answers: ["Selten", "Manchmal", "Oft"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie bereiten Sie Ihre Speisen hauptsächlich zu?",
+        answers: ["Schonend (dünsten, dämpfen, wenig Fett)", "Gemischt", "Oft stark angebraten oder frittiert"],
+        points: [3, 2, 1]
+      },
+      {
+        q: "Wie bewusst essen Sie?",
+        answers: ["Ich esse langsam und achtsam", "Teils/teils", "Ich esse häufig hastig oder nebenbei"],
+        points: [3, 2, 1]
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    questions.forEach((item, index) => {
+      let block = document.createElement("div");
+      block.className = "question";
+      block.innerHTML = `<p><strong>${index + 1}. ${item.q}</strong></p>`;
+
+      item.answers.forEach((ans, i) => {
+        const id = `q${index}_a${i}`;
+        block.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${item.points[i]}" required>
+            ${ans}
+          </label><br>
+        `;
+      });
+      form.appendChild(block);
+    });
+
+    function calculateScore() {
+      const formData = new FormData(form);
+      let score = 0;
+      let answered = 0;
+
+      for (let value of formData.values()) {
+        score += Number(value);
+        answered++;
+      }
+
+      if (answered < questions.length) {
+        alert("Bitte beantworte alle Fragen, bevor du auswertest.");
+        return;
+      }
+
+      let message = "";
+      let cssClass = "";
+
+      if (score >= 30) {
+        message = "Sehr gesundes Ernährungsverhalten – Sie orientieren sich hervorragend an den DGE-Empfehlungen.";
+        cssClass = "good";
+      } else if (score >= 23) {
+        message = "Gutes Ernährungsverhalten – kleine Verbesserungen sind möglich, insgesamt aber sehr gut.";
+        cssClass = "ok";
+      } else if (score >= 16) {
+        message = "Verbesserungswürdig – einige Gewohnheiten sollten überdacht werden.";
+        cssClass = "warn";
+      } else {
+        message = "Deutliche Abweichungen von den Empfehlungen – eine Ernährungsanpassung wäre sinnvoll.";
+        cssClass = "bad";
+      }
+
+      const result = document.getElementById("result");
+      result.className = cssClass;
+      result.style.display = "block";
+      result.innerHTML = `<h2>Ihr Ergebnis: ${score} Punkte</h2><p>${message}</p>`;
+    }
+  </script>
+</body>
+</html>
